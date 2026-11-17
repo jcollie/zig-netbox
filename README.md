@@ -220,7 +220,7 @@ nix develop -c zon2nix --17 --nix=build.zig.zon.nix build.zig.zon
 ```
 
 `--system` alone is not enough. openapi2zig vendors zig-yaml as a `.path`
-dependency, and Zig 0.17.0 resolves such a dependency inside a `--system`
+dependency, and Zig 0.17 (still as of 0.17.1) resolves such a dependency inside a `--system`
 directory to an absolute path, which it then refuses with `expected path
 relative to build root; found absolute path`. The way round is to copy each
 such package into the build root and pass it as a relative `--fork`. zon2nix
