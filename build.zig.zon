@@ -5,11 +5,11 @@
     .name = .netbox,
     .version = "0.2.0",
     .fingerprint = 0xc15b915792c602b5, // Changing this has security and trust implications.
-    .minimum_zig_version = "0.17.0",
+    .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .openapi2zig = .{
-            .url = "git+https://github.com/jcollie/openapi2zig.git?ref=zig-0.17#174a2bc301123e03a52a212079d50f4ea83253a3",
-            .hash = "openapi2zig-0.5.6-ykENAj3kdQEdAjdqR2dT8QbPAKsWlU6FLJerzTMkwwx6",
+            .url = "git+https://github.com/jcollie/openapi2zig.git?ref=main#7b179b278f097a7c90a3969a672612120f532eb2",
+            .hash = "openapi2zig-0.6.3-ykENAgpVggGyTqSCzfYrlPjIO5FCotBtgjNGeFLJmnWl",
         },
     },
     .paths = .{

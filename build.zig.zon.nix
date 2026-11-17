@@ -39,11 +39,11 @@ let
 
   # Every package, by the hash Zig knows it by, as Nix fetches it.
   packages = {
-    "openapi2zig-0.5.6-ykENAj3kdQEdAjdqR2dT8QbPAKsWlU6FLJerzTMkwwx6" = fetchZigGit {
+    "openapi2zig-0.6.3-ykENAgpVggGyTqSCzfYrlPjIO5FCotBtgjNGeFLJmnWl" = fetchZigGit {
       name = "openapi2zig";
       url = "https://github.com/jcollie/openapi2zig.git";
-      rev = "174a2bc301123e03a52a212079d50f4ea83253a3";
-      hash = "sha256-P89Z7SUokRUgVqpMWaPjLfDYahCQI9fhyc2AVQkZhyA=";
+      rev = "7b179b278f097a7c90a3969a672612120f532eb2";
+      hash = "sha256-W0jPkOJvTwAwLeczZtzNor+MkJ/YgDhlWg7VpixaaYc=";
     };
   };
 
@@ -55,7 +55,7 @@ let
   # that wants `--system` copies each of these into its build root and passes
   # `--fork=` with a relative path; see the README.
   pathDependencyPackages = [
-    "openapi2zig-0.5.6-ykENAj3kdQEdAjdqR2dT8QbPAKsWlU6FLJerzTMkwwx6"
+    "openapi2zig-0.6.3-ykENAgpVggGyTqSCzfYrlPjIO5FCotBtgjNGeFLJmnWl"
   ];
 in
 # One directory holding every package the way Zig unpacks it -- filtered by
