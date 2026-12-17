@@ -3,7 +3,7 @@
 
 const std = @import("std");
 
-const openapi2zig = @import("openapi2zig");
+const openapi = @import("openapi");
 
 pub fn main(init: std.process.Init) !u8 {
     const io = init.io;
@@ -24,7 +24,7 @@ pub fn main(init: std.process.Init) !u8 {
     var stdout_writer = stdout_file.writer(io, &stdout_buf);
     const stdout = &stdout_writer.interface;
 
-    const args = openapi2zig.CliArgs{
+    const args = openapi.CliArgs{
         .input_path = "api.json",
         .output_path = "api.zig",
         .parameters_as_struct = true,
@@ -38,10 +38,10 @@ pub fn main(init: std.process.Init) !u8 {
         .extra_query = true,
     };
 
-    var unified_doc = try openapi2zig.parseToUnified(alloc, content.written());
+    var unified_doc = try openapi.parseToUnified(alloc, content.written());
     defer unified_doc.deinit(alloc);
 
-    const generated = try openapi2zig.generateCode(alloc, unified_doc, args);
+    const generated = try openapi.generateCode(alloc, unified_doc, args);
     defer alloc.free(generated);
 
     try stdout.writeAll(generated);

@@ -193,24 +193,24 @@ root source of the `netbox` module, and is also installed to `zig-out/api.zig`
 so it can be read when something needs explaining.
 
 The generator itself is a thin driver around
-[openapi2zig](https://github.com/christianhelle/openapi2zig); `src/generate.zig`
-parses the schema into openapi2zig's unified document and asks it for code,
-with `parameters_as_struct` on, which is what produces the options structs
-described above.
+[zig-openapi](https://git.jcollie.dev/jeff/zig-openapi), a hard fork of
+[openapi2zig](https://github.com/christianhelle/openapi2zig);
+`src/generate.zig` parses the schema into zig-openapi's unified document and
+asks it for code, with `parameters_as_struct` on, which is what produces the
+options structs described above.
 
-The dependency points at [a fork](https://github.com/jcollie/openapi2zig)
-rather than at upstream, for four changes this schema needs. Upstream maps
-every `type: array` query parameter to `[]const u8`, which covers 77% of
-NetBox's parameters and leaves no way to send more than one value; it flattens
-the one-member `allOf` that OpenAPI 3.0 requires for a nullable `$ref`, which
-copies the target's fields under a name built from the enclosing type and the
-property — thirteen of those collided with real schemas and the result did not
-compile; it ignores `enum` entirely; and it has no way to send a query
-parameter the schema does not declare, which is how NetBox's custom-field
-filters arrive.
+zig-openapi carries four changes this schema needs that openapi2zig does not
+have. openapi2zig maps every `type: array` query parameter to `[]const u8`,
+which covers 77% of NetBox's parameters and leaves no way to send more than
+one value; it flattens the one-member `allOf` that OpenAPI 3.0 requires for a
+nullable `$ref`, which copies the target's fields under a name built from the
+enclosing type and the property — thirteen of those collided with real
+schemas and the result did not compile; it ignores `enum` entirely; and it has
+no way to send a query parameter the schema does not declare, which is how
+NetBox's custom-field filters arrive.
 
-Enum generation and `extra_query` are both off by default there and turned on
-by `src/generate.zig`.
+Enum generation and `extra_query` are both off by default in zig-openapi and
+turned on by `src/generate.zig`.
 
 The enum grouping uses `x-spec-enum-id`, the marker drf-spectacular writes to say
 which schemas share a choice set — worth knowing about because the values alone
@@ -254,7 +254,7 @@ itself. It is generated, and regenerated whenever a dependency changes:
 nix develop -c zon2nix --17 --nix=build.zig.zon.nix build.zig.zon
 ```
 
-`--system` alone is not enough. openapi2zig vendors zig-yaml as a `.path`
+`--system` alone is not enough. zig-openapi vendors zig-yaml as a `.path`
 dependency, and Zig 0.17 (still as of 0.17.1) resolves such a dependency inside a `--system`
 directory to an absolute path, which it then refuses with `expected path
 relative to build root; found absolute path`. The way round is to copy each

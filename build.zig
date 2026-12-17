@@ -7,11 +7,11 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
-    // openapi2zig is used only by the generator, which runs on the machine
+    // zig-openapi is used only by the generator, which runs on the machine
     // doing the build, so it is built for that machine whatever -Dtarget
     // says. Building it for the target would make a cross-compiled build
     // produce a generator it cannot run.
-    const openapi2zig_dep = b.dependency("openapi2zig", .{
+    const openapi_dep = b.dependency("openapi", .{
         .target = b.graph.host,
         .optimize = .ReleaseFast,
     });
@@ -25,8 +25,8 @@ pub fn build(b: *std.Build) void {
                 .optimize = .ReleaseFast,
                 .imports = &.{
                     .{
-                        .name = "openapi2zig",
-                        .module = openapi2zig_dep.module("openapi2zig"),
+                        .name = "openapi",
+                        .module = openapi_dep.module("openapi"),
                     },
                 },
             }),
