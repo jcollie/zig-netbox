@@ -109,6 +109,31 @@ sent as a repeat of the key, which is what NetBox reads as "any of these":
 Filters that genuinely take one value stay scalar: `limit` is `?i64`, `brief`
 is `?bool`.
 
+### Filters the schema does not list
+
+NetBox builds a `cf_<name>` filter for every custom field an installation
+defines, with the usual lookups after it (`cf_<name>__ic`, `cf_<name>__gte`
+and so on). They exist only at run time, so the schema cannot list them and no
+options struct has a field for them. Every options struct instead has
+`extra_query`, a slice of name–value pairs sent after the parameters it does
+declare:
+
+```zig
+var devices = try netbox.dcim_devices_list(&client, .{
+    .site_id = &.{1},
+    .extra_query = &.{
+        .{ .name = "cf_rack_role", .value = "core" },
+        .{ .name = "cf_rack_role", .value = "edge" },
+    },
+}); //  ?site_id=1&cf_rack_role=core&cf_rack_role=edge
+defer devices.deinit();
+```
+
+Names and values are percent-encoded, and a pair given twice is a key
+repeated, which NetBox reads as "any of these" just as it does for the typed
+filters. The same field reaches filters a plugin adds, and filters from a
+NetBox newer than the schema checked in here.
+
 ### Fields with a fixed set of values
 
 A choice list becomes a Zig enum — 153 of them, covering 214 fields and
@@ -168,16 +193,20 @@ with `parameters_as_struct` on, which is what produces the options structs
 described above.
 
 The dependency points at [a fork](https://github.com/jcollie/openapi2zig)
-rather than at upstream, for three changes this schema needs. Upstream maps
+rather than at upstream, for four changes this schema needs. Upstream maps
 every `type: array` query parameter to `[]const u8`, which covers 77% of
 NetBox's parameters and leaves no way to send more than one value; it flattens
 the one-member `allOf` that OpenAPI 3.0 requires for a nullable `$ref`, which
 copies the target's fields under a name built from the enclosing type and the
 property — thirteen of those collided with real schemas and the result did not
-compile; and it ignores `enum` entirely.
+compile; it ignores `enum` entirely; and it has no way to send a query
+parameter the schema does not declare, which is how NetBox's custom-field
+filters arrive.
 
-Enum generation is off by default there and turned on by `src/generate.zig`.
-The grouping uses `x-spec-enum-id`, the marker drf-spectacular writes to say
+Enum generation and `extra_query` are both off by default there and turned on
+by `src/generate.zig`.
+
+The enum grouping uses `x-spec-enum-id`, the marker drf-spectacular writes to say
 which schemas share a choice set — worth knowing about because the values alone
 do not settle it. The same set appears with a `null` variant added or not
 depending on whether it is a nullable field or a filter, so 44 of NetBox's 100

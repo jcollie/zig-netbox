@@ -125,6 +125,11 @@ pub fn main(init: std.process.Init) !u8 {
         // NetBox declares a choice list on most status and type fields, and on
         // the filters for them. Without this they would all be []const u8.
         .generate_enums = true,
+        // NetBox builds a cf_<name> filter for every custom field an
+        // installation defines, so the schema cannot list them. This gives
+        // each options struct an `extra_query` to send them, and anything
+        // else the schema does not declare, through.
+        .extra_query = true,
     };
 
     var unified_doc = try openapi2zig.parseToUnified(alloc, content.written());
