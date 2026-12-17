@@ -7,9 +7,13 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    // openapi2zig is used only by the generator, which runs on the machine
+    // doing the build, so it is built for that machine whatever -Dtarget
+    // says. Building it for the target would make a cross-compiled build
+    // produce a generator it cannot run.
     const openapi2zig_dep = b.dependency("openapi2zig", .{
-        .target = target,
-        .optimize = optimize,
+        .target = b.graph.host,
+        .optimize = .ReleaseFast,
     });
 
     const netbox_mod = netbox_mod: {
@@ -17,7 +21,7 @@ pub fn build(b: *std.Build) void {
             .name = "generate",
             .root_module = b.createModule(.{
                 .root_source_file = b.path("src/generate.zig"),
-                .target = target,
+                .target = b.graph.host,
                 .optimize = .ReleaseFast,
                 .imports = &.{
                     .{
