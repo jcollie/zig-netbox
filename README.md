@@ -18,17 +18,23 @@ the doc comments and from the generated source itself, and published from
 
 ## What is generated
 
-The checked-in schema is **NetBox REST API 4.6.9 (4.6)**: 339 paths and 1146
-component schemas, which come out as roughly 2000 public types and 3600
+The checked-in schema is **NetBox REST API 4.7.7 (4.7)**: 357 paths and 1231
+component schemas, which come out as roughly 4000 public types and 3900
 functions.
+
+It was taken from a running NetBox with three plugins installed —
+[netbox-dns](https://github.com/peteeckel/netbox-plugin-dns), NetBox Labs'
+custom objects, and a documents plugin — so their endpoints under
+`/api/plugins/` are generated alongside NetBox's own. Against a NetBox without
+those plugins they answer 404; everything else is unaffected.
 
 For each operation the generator emits three functions. Taking
 `dcim_devices_list` as the example:
 
 | Function | Returns | Use it when |
 | --- | --- | --- |
-| `dcim_devices_list` | `Owned(PaginatedDeviceWithConfigContextList)` | You want the parsed body and are happy for a non-2xx status to be `error.ResponseError`. |
-| `dcim_devices_listResult` | `ApiResult(PaginatedDeviceWithConfigContextList)` | You need to tell an API error from a parse error, and to read the error body. |
+| `dcim_devices_list` | `Owned(PaginatedDeviceList)` | You want the parsed body and are happy for a non-2xx status to be `error.ResponseError`. |
+| `dcim_devices_listResult` | `ApiResult(PaginatedDeviceList)` | You need to tell an API error from a parse error, and to read the error body. |
 | `dcim_devices_listRaw` | `RawResponse` | You want the status and bytes and will do your own parsing. |
 
 Query and path parameters arrive as a single options struct —
@@ -136,8 +142,8 @@ NetBox newer than the schema checked in here.
 
 ### Fields with a fixed set of values
 
-A choice list becomes a Zig enum — 153 of them, covering 214 fields and
-filters — so a wrong value is a compile error rather than a 400:
+A choice list becomes a Zig enum — 167 of them, the type of some 700 struct
+and options fields — so a wrong value is a compile error rather than a 400:
 
 ```zig
 var devices = try netbox.dcim_devices_list(&client, .{ .face = .front });
@@ -173,7 +179,7 @@ as tag names: one containing the empty string, since `@""` is not a legal Zig
 identifier, and one whose values are not strings. NetBox allows blank on many
 of the writable and `{value, label}` variants, so a field can be an enum in one
 place and a string in another — `dcim_devices_list`'s `face` filter is a
-`?FaceEnum` while `DeviceWithConfigContextFace.value` is a `?[]const u8`.
+`?FaceEnum` while `DeviceFace.value` is a `?[]const u8`.
 
 Some array filters carry an `x-spec-enum-id` but no values at all, and there is
 nothing to build a type from in that case; those stay `?[]const []const u8`.
@@ -221,8 +227,8 @@ you its own:
 curl -o api/api.json https://netbox.example.com/api/schema/?format=json
 ```
 
-Regenerating takes a while and a fair amount of memory — the schema is 14 MB,
-and the Zig that comes out of it is about 6 MB.
+Regenerating takes a while and a fair amount of memory — the schema is 17 MB,
+and the Zig that comes out of it is about 10 MB.
 
 ## Building
 
