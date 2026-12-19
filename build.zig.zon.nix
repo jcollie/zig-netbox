@@ -39,11 +39,17 @@ let
 
   # Every package, by the hash Zig knows it by, as Nix fetches it.
   packages = {
-    "openapi-0.7.0-Z77wtp--gQGPFDMC8fH0PiHBX55wbZFvKc8Ye5xzSyTW" = fetchZigGit {
+    "openapi-0.8.0-Z77wtuF8jAHjsDgRBFc0xtrPJ2TfKk5aWVGE_wRX99YL" = fetchZigGit {
       name = "openapi";
       url = "https://git.jcollie.dev/jeff/zig-openapi.git";
-      rev = "123ce662cb19d8ce75857aa747e251c27c3f267d";
-      hash = "sha256-Ycl6OAPnxIBS3Fiz6wufU7FpyxeyNAoAMTnW5mPhKtg=";
+      rev = "509abc38419706f17e5c7aac9c9c687a837a454b";
+      hash = "sha256-094OItEKRytkQSxtAILQmcsezvNVyu/wKbsIZeXPhJc=";
+    };
+    "zig_yaml-0.2.0-NyDak6xdBACmMkIpGFkEULXmsD3kPDMP6JAZt9hDFLiP" = fetchZigGit {
+      name = "yaml";
+      url = "https://git.jcollie.dev/jeff/zig-yaml.git";
+      rev = "c0c8822975b709f2eb1193c6206d8787b6a37ffd";
+      hash = "sha256-/6/LdAIsLnya2yiz7M8W2WGWoZ8R1IHIjfhnfxnfg0E=";
     };
   };
 
@@ -55,7 +61,6 @@ let
   # that wants `--system` copies each of these into its build root and passes
   # `--fork=` with a relative path; see the README.
   pathDependencyPackages = [
-    "openapi-0.7.0-Z77wtp--gQGPFDMC8fH0PiHBX55wbZFvKc8Ye5xzSyTW"
   ];
 in
 # One directory holding every package the way Zig unpacks it -- filtered by

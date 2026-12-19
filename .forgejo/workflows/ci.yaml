@@ -3,6 +3,9 @@
 
 name: CI
 
+# Without this Forgejo sends no mail when a job fails.
+enable-email-notifications: true
+
 on:
   push:
     branches:
@@ -33,21 +36,9 @@ jobs:
         uses: https://code.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Nix fetches the Zig dependencies, so they come from the Nix cache, and
-      # --system hands them to Zig and forbids it fetching anything itself. A
-      # package with .path dependencies of its own -- zig-openapi vendors
-      # zig-yaml -- cannot be built from inside the --system directory on Zig
-      # 0.17 (still so in 0.17.1), so each one zon2nix names is copied into the build root and
-      # given as a relative --fork.
+      # --system hands them to Zig and forbids it fetching anything itself.
       - name: Run tests
-        shell: bash
-        run: |
-          deps=$(nix build --no-link --print-out-paths .#zig-deps)
-          flags=(--system "$deps")
-          for p in $(nix eval --raw .#zig-deps.pathDependencyPackages --apply 'builtins.concatStringsSep " "'); do
-            cp -rsL --no-preserve=mode "$deps/$p" "fork-$p"
-            flags+=("--fork=fork-$p")
-          done
-          nix develop -c zig build test "${flags[@]}"
+        run: nix develop -c zig build test --system "$(nix build --no-link --print-out-paths .#zig-deps)"
 
       - name: Push to the cache
         if: ${{ !cancelled() && forge.ref == 'refs/heads/main' }}
@@ -66,21 +57,9 @@ jobs:
         uses: https://code.forgejo.org/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       # Nix fetches the Zig dependencies, so they come from the Nix cache, and
-      # --system hands them to Zig and forbids it fetching anything itself. A
-      # package with .path dependencies of its own -- zig-openapi vendors
-      # zig-yaml -- cannot be built from inside the --system directory on Zig
-      # 0.17 (still so in 0.17.1), so each one zon2nix names is copied into the build root and
-      # given as a relative --fork.
+      # --system hands them to Zig and forbids it fetching anything itself.
       - name: Build docs
-        shell: bash
-        run: |
-          deps=$(nix build --no-link --print-out-paths .#zig-deps)
-          flags=(--system "$deps")
-          for p in $(nix eval --raw .#zig-deps.pathDependencyPackages --apply 'builtins.concatStringsSep " "'); do
-            cp -rsL --no-preserve=mode "$deps/$p" "fork-$p"
-            flags+=("--fork=fork-$p")
-          done
-          nix develop -c zig build docs "${flags[@]}"
+        run: nix develop -c zig build docs --system "$(nix build --no-link --print-out-paths .#zig-deps)"
 
       - name: Publish docs
         run: >

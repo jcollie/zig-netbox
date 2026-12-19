@@ -254,23 +254,11 @@ itself. It is generated, and regenerated whenever a dependency changes:
 nix develop -c zon2nix --17 --nix=build.zig.zon.nix build.zig.zon
 ```
 
-`--system` alone is not enough. zig-openapi vendors zig-yaml as a `.path`
-dependency, and Zig 0.17 (still as of 0.17.1) resolves such a dependency inside a `--system`
-directory to an absolute path, which it then refuses with `expected path
-relative to build root; found absolute path`. The way round is to copy each
-such package into the build root and pass it as a relative `--fork`. zon2nix
-lists them as `pathDependencyPackages`, so the workflow reads the list rather
-than naming a package hash:
+To build the way CI does:
 
 ```console
-deps=$(nix build --no-link --print-out-paths .#zig-deps)
-p=$(nix eval --raw .#zig-deps.pathDependencyPackages --apply 'builtins.concatStringsSep " "')
-cp -rsL --no-preserve=mode "$deps/$p" "fork-$p"
-nix develop -c zig build test --system "$deps" --fork="fork-$p"
+nix develop -c zig build test --system "$(nix build --no-link --print-out-paths .#zig-deps)"
 ```
-
-With only one such package, that is all there is to it; the workflow loops
-over the list.
 
 The dev shell sets `SSL_CERT_FILE` explicitly, because the CI runners have no
 system CA bundle and Zig's TLS cannot fetch dependencies without one.

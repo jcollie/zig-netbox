@@ -8,8 +8,8 @@
     .minimum_zig_version = "0.17.1",
     .dependencies = .{
         .openapi = .{
-            .url = "git+https://git.jcollie.dev/jeff/zig-openapi.git?ref=main#123ce662cb19d8ce75857aa747e251c27c3f267d",
-            .hash = "openapi-0.7.0-Z77wtp--gQGPFDMC8fH0PiHBX55wbZFvKc8Ye5xzSyTW",
+            .url = "git+https://git.jcollie.dev/jeff/zig-openapi.git?ref=main#509abc38419706f17e5c7aac9c9c687a837a454b",
+            .hash = "openapi-0.8.0-Z77wtuF8jAHjsDgRBFc0xtrPJ2TfKk5aWVGE_wRX99YL",
         },
     },
     .paths = .{
