@@ -39,11 +39,11 @@ let
 
   # Every package, by the hash Zig knows it by, as Nix fetches it.
   packages = {
-    "openapi-0.8.0-Z77wtuF8jAHjsDgRBFc0xtrPJ2TfKk5aWVGE_wRX99YL" = fetchZigGit {
+    "openapi-0.8.1-Z77wtt4CjQFQmlsmSw8gqoJ2PGMP29vyu0K4CLs2TQYf" = fetchZigGit {
       name = "openapi";
       url = "https://git.jcollie.dev/jeff/zig-openapi.git";
-      rev = "509abc38419706f17e5c7aac9c9c687a837a454b";
-      hash = "sha256-094OItEKRytkQSxtAILQmcsezvNVyu/wKbsIZeXPhJc=";
+      rev = "656acc91bcd874e39b5a82059a9fe6f5b415f7d8";
+      hash = "sha256-lpXYJXALEMo0MocDcTQ0ysQdpWUuamxO/go0qeDjGio=";
     };
     "zig_yaml-0.2.0-NyDak6xdBACmMkIpGFkEULXmsD3kPDMP6JAZt9hDFLiP" = fetchZigGit {
       name = "yaml";
